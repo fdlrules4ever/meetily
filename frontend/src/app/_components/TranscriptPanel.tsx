@@ -39,12 +39,19 @@ export function TranscriptPanel({
   const isLinux = useIsLinux();
 
   // Record-only sessions have no live transcript; tell the user what happens instead.
+  // Read on mount (the welcome screen needs it before any recording) and again when a
+  // recording starts or stops, in case the setting changed in between.
   const [transcribeAfterRecording, setTranscribeAfterRecording] = useState(false);
   useEffect(() => {
-    if (!isRecording) return;
+    let cancelled = false;
     invoke<{ transcribe_after_recording?: boolean }>('get_recording_preferences')
-      .then((prefs) => setTranscribeAfterRecording(prefs.transcribe_after_recording ?? false))
+      .then((prefs) => {
+        if (!cancelled) setTranscribeAfterRecording(prefs.transcribe_after_recording ?? false);
+      })
       .catch((error) => console.warn('Failed to read recording preferences:', error));
+    return () => {
+      cancelled = true;
+    };
   }, [isRecording]);
 
   // Convert transcripts to segments for virtualized view
