@@ -127,8 +127,9 @@ official Meetily and keeps its meetings, models and settings.
 
 **After moving the repo folder:** two things stay tied to the old path. Rerun step 1's `rustup override set
 1.99.1` in the new folder (`rustup override unset --nonexistent` drops the old entry), and rerun step 5's
-`pnpm install`, because pnpm's links in `frontend\node_modules` are absolute. `target\` can stay: the
-`cmake` crate notices the old path and rebuilds whisper.cpp and llama.cpp from scratch on the next build.
+`pnpm install`, because pnpm's links in `frontend\node_modules` are absolute. Then run `cargo clean`
+(a full rebuild follows): build scripts such as tauri's keep absolute paths in their cached output, and the
+next build fails with `failed to read plugin permissions ... app_hide.toml` under the old path.
 In Git Bash, put `.toolchain/bin` on `PATH` as `/c/...`; a `C:/...` entry is split at the colon and the
 global pnpm runs instead.
 
