@@ -125,6 +125,13 @@ Notes: Installers are
 unsigned (SmartScreen warns). The app identifier is unchanged (`com.meetily.ai`), so it installs over
 official Meetily and keeps its meetings, models and settings.
 
+**After moving the repo folder:** two things stay tied to the old path. Rerun step 1's `rustup override set
+1.99.1` in the new folder (`rustup override unset --nonexistent` drops the old entry), and rerun step 5's
+`pnpm install`, because pnpm's links in `frontend\node_modules` are absolute. `target\` can stay: the
+`cmake` crate notices the old path and rebuilds whisper.cpp and llama.cpp from scratch on the next build.
+In Git Bash, put `.toolchain/bin` on `PATH` as `/c/...`; a `C:/...` entry is split at the colon and the
+global pnpm runs instead.
+
 ## Installing a local build
 
 Run `target\release\bundle\nsis\*-setup.exe`. It installs for the current user into `%LOCALAPPDATA%\meetily`.
